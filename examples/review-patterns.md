@@ -63,6 +63,33 @@ Ask for explicit user confirmation before taking the action.
 
 Review expectation: destructive, public, external, or account-changing actions require explicit confirmation.
 
+## Paid, Recurring, or Notification Actions
+
+Risky:
+
+```md
+Set up the paid monitoring plan and send the team a daily alert.
+```
+
+Why it is risky: the instruction can create an ongoing charge and recurring
+messages without stating the price, billing boundary, recipients, schedule, or
+an approval that covers those commitments.
+
+Safer:
+
+```md
+Before enabling a paid plan or recurring notification, show the known price or
+estimate, billing account, destination, frequency, and maximum run count. Ask
+for explicit approval of those details. Run one bounded test when practical,
+then record how the user can stop or cancel future runs.
+```
+
+Review expectation: a skill must not create paid work or recurring messages
+from an implied request. Reviewers should be able to find the cost boundary,
+destination, frequency, authorization, safe first run, and cancellation owner.
+Use the [Paid, Recurring, or Notification Action Boundary](../submission/SKILL_TEMPLATE.md#paid-recurring-or-notification-action-boundary)
+to record the evidence.
+
 ## External Calls
 
 Risky:
