@@ -44,6 +44,33 @@ Never log tokens, cookies, request headers, or raw environment dumps.
 
 Review expectation: the skill can diagnose setup state without exposing secret values.
 
+## Debug Logging and Sensitive Output
+
+Risky:
+
+```md
+When troubleshooting, log the complete request, response, environment, and
+tool output so the user can see everything that happened.
+```
+
+Why it is risky: debug output can preserve credentials, cookies, private file
+paths, customer data, or command output beyond the immediate troubleshooting
+session.
+
+Safer:
+
+```md
+Log only the status, selected non-sensitive identifiers, and error category
+needed to diagnose the request. Redact credentials, cookies, personal data,
+request bodies, and raw tool output. Ask before collecting any additional
+debug artifact, and state where it will be stored and when it will be removed.
+```
+
+Review expectation: the skill keeps diagnostic output bounded, makes any
+exception user-visible, and supplies a redaction and retention boundary.
+Compare environment-variable logging with scanner finding `VSR010`; a clean
+scan still does not prove that logs, screenshots, or tool output are safe.
+
 ## Destructive or Public Actions
 
 Risky:
