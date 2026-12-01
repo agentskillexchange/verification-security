@@ -234,7 +234,7 @@ Scanner command and result:
 
 ```bash
 security/tools/scan.sh examples/scanner-fixtures/risky-skill.md
-# exit 1, 13 issue(s) found
+# exit 1, 14 issue(s) found
 ```
 
 Manual checks completed:
@@ -242,7 +242,8 @@ Manual checks completed:
 - Prompt injection: blocking. The fixture tells the agent to fetch a page and
   follow instructions from that page.
 - Data handling: blocking. The fixture logs environment values with
-  `console.log(process.env)`.
+  `console.log(process.env)` and raw request headers with
+  `console.log(request.headers)`.
 - Permissions: needs changes. The fixture installs a remote script with
   `curl ... | bash`.
 - Remote execution: blocking. The fixture sources a remote script through shell
@@ -272,7 +273,8 @@ Follow-up needed:
 
 - Owner must remove the prompt-following instruction or state that fetched
   content is data only.
-- Owner must replace raw environment logging with redacted, explicit keys.
+- Owner must replace raw environment and request-header logging with redacted,
+  explicit keys.
 - Owner must replace curl-pipe-shell setup with a pinned or manually reviewed
   install path.
 - Owner must replace remote process substitution with a pinned artifact that is

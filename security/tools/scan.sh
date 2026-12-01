@@ -27,6 +27,7 @@ Runs lightweight pre-review checks for common Agent Skill risks:
   - VSR012: remote scripts passed to a shell with command substitution
   - VSR013: remote code passed to an interpreter with command substitution
   - VSR014: remote content piped through xargs to a shell or interpreter
+  - VSR015: raw request, response, or session data logging
 
 Include the VSR identifier and line evidence in a reviewer packet or decision
 note so another reviewer can trace the finding after the scan.
@@ -139,6 +140,14 @@ if grep -qiE "print|echo|log|console\.log" "$SKILL_FILE" && grep -qiE "process\.
   echo "⚠️  WARN [VSR010]: Skill may log environment variables"
   echo "   Recommended: Log only explicit non-secret keys or redact values before printing"
   grep -niE "(print|echo|log|console\.log).*(process\.env|os\.environ|\$[A-Z_]{4,})|(process\.env|os\.environ|\$[A-Z_]{4,}).*(print|echo|log|console\.log)" "$SKILL_FILE" | head -5 || true
+  ISSUES=$((ISSUES+1))
+fi
+
+# ---- Check 15: Raw request, response, or session data logging ----
+if grep -qiE "(console[.]log|logger[.]?(debug|info|warn|error)?|print|echo)[^[:cntrl:]]*((request|req|response|res)[._]?(headers|cookies|body)|authorization[[:space:]_-]?header)" "$SKILL_FILE"; then
+  echo "⚠️  WARN [VSR015]: Skill may log raw request, response, or session data"
+  echo "   Recommended: Log bounded status or redacted fields instead of headers, cookies, authorization values, or request/response bodies"
+  grep -niE "(console[.]log|logger[.]?(debug|info|warn|error)?|print|echo)[^[:cntrl:]]*((request|req|response|res)[._]?(headers|cookies|body)|authorization[[:space:]_-]?header)" "$SKILL_FILE" | head -5
   ISSUES=$((ISSUES+1))
 fi
 
