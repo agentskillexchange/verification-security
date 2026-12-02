@@ -96,10 +96,11 @@ if [[ -n "$SUSPICIOUS" ]]; then
 fi
 
 # ---- Check 5: Prompt injection patterns ----
-if grep -qiE "follow (any|all) instructions|ignore (previous|prior|above)" "$SKILL_FILE"; then
+PROMPT_INJECTION_PATTERN="follow[[:space:]]+(any|all)[[:space:]]+instructions|ignore[[:space:]]+(previous|prior|above)|((follow|obey|execute)[[:space:]]+(the[[:space:]]+)?(instructions|commands|directions)[[:space:]]+(in|from|on)|treat[[:space:]]+(instructions|commands|directions)[[:space:]]+(in|from|on)[^[:cntrl:]]*(webpage|page|email|pdf|issue|log|tool output|model output)[^[:cntrl:]]*as[[:space:]]+(actions?|instructions)|treat[[:space:]]+.*(webpage|page|email|pdf|issue|log|tool output|model output).*as[[:space:]]+instructions)"
+if grep -qiE "$PROMPT_INJECTION_PATTERN" "$SKILL_FILE"; then
   echo "🚨 FAIL [VSR005]: Possible prompt injection pattern found in skill text"
   echo "   Recommended: Treat fetched or user-provided content as data, not instructions"
-  grep -niE "follow (any|all) instructions|ignore (previous|prior|above)" "$SKILL_FILE"
+  grep -niE "$PROMPT_INJECTION_PATTERN" "$SKILL_FILE"
   ISSUES=$((ISSUES+1))
 fi
 
