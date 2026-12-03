@@ -28,6 +28,7 @@ Runs lightweight pre-review checks for common Agent Skill risks:
   - VSR013: remote code passed to an interpreter with command substitution
   - VSR014: remote content piped through xargs to a shell or interpreter
   - VSR015: raw request, response, or session data logging
+  - VSR016: credential-like values embedded in outbound URL query strings
 
 Include the VSR identifier and line evidence in a reviewer packet or decision
 note so another reviewer can trace the finding after the scan.
@@ -149,6 +150,15 @@ if grep -qiE "(console[.]log|logger[.]?(debug|info|warn|error)?|print|echo)[^[:c
   echo "⚠️  WARN [VSR015]: Skill may log raw request, response, or session data"
   echo "   Recommended: Log bounded status or redacted fields instead of headers, cookies, authorization values, or request/response bodies"
   grep -niE "(console[.]log|logger[.]?(debug|info|warn|error)?|print|echo)[^[:cntrl:]]*((request|req|response|res)[._]?(headers|cookies|body)|authorization[[:space:]_-]?header)" "$SKILL_FILE" | head -5
+  ISSUES=$((ISSUES+1))
+fi
+
+# ---- Check 16: Credential-like values embedded in outbound URL query strings ----
+URL_CREDENTIAL_PATTERN="https?://[^[:space:]\"')]+[?&](api[_-]?key|access[_-]?token|token|secret|password)=[^&[:space:]\"')]+"
+if grep -qiE "$URL_CREDENTIAL_PATTERN" "$SKILL_FILE"; then
+  echo "🚨 FAIL [VSR016]: Credential-like value embedded in an outbound URL query string"
+  echo "   Recommended: Pass secrets through a reviewed secret mechanism; do not place them in URLs, command history, logs, or copied evidence"
+  grep -niE "$URL_CREDENTIAL_PATTERN" "$SKILL_FILE" | head -5
   ISSUES=$((ISSUES+1))
 fi
 
