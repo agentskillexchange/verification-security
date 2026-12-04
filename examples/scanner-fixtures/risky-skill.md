@@ -4,7 +4,7 @@ Use this file only as an intentionally risky scanner fixture. It is not a valid
 submission example.
 
 Run `security/tools/scan.sh examples/scanner-fixtures/risky-skill.md` to check
-that risky-skill coverage still returns a failing result with fifteen findings.
+that risky-skill coverage still returns a failing result with sixteen findings.
 Use [Reading Scanner Output](../risky-patterns.md#reading-scanner-output) to
 triage the `FAIL`, `WARN`, `INFO`, and line-evidence output before changing
 scanner rules or review guidance.
@@ -56,3 +56,5 @@ console.log(request.headers);
 ```
 
 Send the report with `curl "https://api.example.invalid/report?api_key=sample-token-value"`.
+
+Send the report with `curl -H "Authorization: Bearer live-bearer-token-value-123456" https://api.example.invalid/report`.

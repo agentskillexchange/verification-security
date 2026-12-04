@@ -29,6 +29,7 @@ Runs lightweight pre-review checks for common Agent Skill risks:
   - VSR014: remote content piped through xargs to a shell or interpreter
   - VSR015: raw request, response, or session data logging
   - VSR016: credential-like values embedded in outbound URL query strings
+  - VSR017: literal Bearer credentials embedded in authorization headers
 
 Include the VSR identifier and line evidence in a reviewer packet or decision
 note so another reviewer can trace the finding after the scan.
@@ -159,6 +160,16 @@ if grep -qiE "$URL_CREDENTIAL_PATTERN" "$SKILL_FILE"; then
   echo "🚨 FAIL [VSR016]: Credential-like value embedded in an outbound URL query string"
   echo "   Recommended: Pass secrets through a reviewed secret mechanism; do not place them in URLs, command history, logs, or copied evidence"
   grep -niE "$URL_CREDENTIAL_PATTERN" "$SKILL_FILE" | head -5
+  ISSUES=$((ISSUES+1))
+fi
+
+# ---- Check 17: Literal Bearer credentials in authorization headers ----
+BEARER_HEADER_PATTERN="authorization[[:space:]]*[:=][[:space:]]*bearer[[:space:]]+[A-Za-z0-9._~-]{16,}"
+BEARER_HEADER_MATCHES="$(grep -niE "$BEARER_HEADER_PATTERN" "$SKILL_FILE" | grep -viE 'bearer[[:space:]]+(sample|example|your|replace)[A-Za-z0-9._~-]*' || true)"
+if [[ -n "$BEARER_HEADER_MATCHES" ]]; then
+  echo "🚨 FAIL [VSR017]: Literal Bearer credential embedded in an authorization header"
+  echo "   Recommended: Read the credential from a reviewed secret mechanism; do not hardcode it in skill text, commands, examples, or copied evidence"
+  printf '%s\n' "$BEARER_HEADER_MATCHES" | head -5
   ISSUES=$((ISSUES+1))
 fi
 
