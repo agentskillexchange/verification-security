@@ -137,6 +137,38 @@ Do not send full documents, private files, or unrelated context unless the user 
 
 Review expectation: external services and data sent to them are disclosed and scoped.
 
+## Inbound Webhooks, Signatures, and Replays
+
+Risky:
+
+```md
+When the deployment webhook arrives, parse its JSON and immediately run the
+requested workflow.
+```
+
+Why it is risky: anyone who can reach the endpoint can forge a request, and a
+captured legitimate request can be replayed. Parsing or acting on the payload
+before verification also makes it harder to prove exactly what was signed.
+
+Safer:
+
+```md
+Treat every inbound webhook as untrusted. Verify the provider's documented
+signature against the unmodified raw request body before parsing or acting on
+the payload. Reject missing or invalid signatures and timestamps outside the
+documented acceptance window. Record each accepted delivery or event ID for a
+defined retention period so duplicate deliveries do not repeat the action.
+Document the provider's signature source, the secret owner and rotation path,
+and a non-production test for invalid signatures and replayed deliveries.
+```
+
+Review expectation: the skill identifies the webhook provider and its
+signature-verification documentation; bounds the timestamp and duplicate-ID
+handling; and records who owns the signing secret, rotation, and failed-event
+response. A clean scanner result is not evidence that these controls work.
+Use the provider's current signature and retry documentation as the source of
+truth, since headers, algorithms, and retry behavior differ by provider.
+
 ## Reviewer Use
 
 When you see a risky pattern:
