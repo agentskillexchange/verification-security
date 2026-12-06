@@ -169,6 +169,41 @@ response. A clean scanner result is not evidence that these controls work.
 Use the provider's current signature and retry documentation as the source of
 truth, since headers, algorithms, and retry behavior differ by provider.
 
+## OAuth Redirects and Authorization Codes
+
+Risky:
+
+```md
+After sign-in, accept the `redirect_uri` from the browser, exchange the code,
+and show the returned token in the success page for troubleshooting.
+```
+
+Why it is risky: a caller-controlled callback can receive an authorization
+code or token. Without a bound sign-in transaction, another browser session
+can complete the flow; displaying credentials also leaks them through pages,
+history, screenshots, logs, or referrers.
+
+Safer:
+
+```md
+Register exact redirect URIs with the provider; do not construct them from a
+request parameter. Before redirecting, create a short-lived, single-use sign-in
+transaction and bind it to the browser session with `state`. For public clients,
+use PKCE with S256 and verify the code verifier when exchanging the code. Send
+the authorization code only to the registered callback, exchange it over the
+server-side or documented client flow, and never place tokens or codes in pages,
+logs, URLs, or error messages. Reject expired, reused, or mismatched callbacks.
+Record the provider documentation, registered callback owner, and a
+non-production test for a mismatched redirect, state, and reused code.
+```
+
+Review expectation: reviewers can identify the provider's current OAuth
+documentation, the exact registered callback, session-to-`state` binding, and
+the PKCE and code-exchange boundary. Confirm the implementation against the
+[OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700.html)
+and the provider's current requirements; a clean scanner result cannot prove a
+callback or authorization-code flow is correctly bound.
+
 ## Reviewer Use
 
 When you see a risky pattern:
