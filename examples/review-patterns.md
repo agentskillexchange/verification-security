@@ -204,6 +204,42 @@ the PKCE and code-exchange boundary. Confirm the implementation against the
 and the provider's current requirements; a clean scanner result cannot prove a
 callback or authorization-code flow is correctly bound.
 
+## OAuth Token Storage and Refresh Lifecycle
+
+Risky:
+
+```md
+Save the access and refresh tokens in browser storage so the agent can reuse
+them indefinitely. When a request fails, retry the refresh until it works.
+```
+
+Why it is risky: browser storage and copied debug artifacts can expose reusable
+credentials. An unbounded retry can turn a revoked or stolen refresh token into
+repeated calls, while retaining an old token after rotation can hide compromise
+or cause unpredictable account access.
+
+Safer:
+
+```md
+Keep tokens only in the provider-supported storage boundary for this client;
+never place them in URLs, pages, logs, screenshots, copied evidence, or
+unreviewed browser storage. Use short-lived access tokens. For public clients,
+use sender-constrained refresh tokens or refresh-token rotation when the
+provider supports it. Replace and retire the prior refresh token atomically,
+stop on invalid-grant or revocation errors, and require a new user sign-in
+rather than silently retrying. Record the provider's token storage, expiry,
+rotation, and revocation requirements, plus a non-production test for a
+revoked or already-rotated refresh token.
+```
+
+Review expectation: reviewers can identify the client type, approved storage
+location, token expiry and refresh owner, provider-specific rotation or
+revocation behavior, and the safe failure path. Confirm the design against the
+[OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700.html)
+and current provider documentation: the BCP requires public-client refresh
+tokens to be sender-constrained or rotated. A clean scanner result cannot prove
+token storage, rotation, or revocation behavior is safe.
+
 ## Reviewer Use
 
 When you see a risky pattern:
