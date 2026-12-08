@@ -224,6 +224,7 @@ if [[ $ISSUES -eq 0 ]]; then
 else
   echo "❌ Scan complete — $ISSUES issue(s) found"
   echo "Review next: address FAIL findings first, resolve WARN sections, and verify INFO URLs are intentional."
+  echo "Author next: fix the cited instruction or add the stated safeguard, then rerun this command and record the changed excerpt plus before/after result. Do not suppress a finding by only rewording it."
   echo "Record each VSR identifier and its line-number evidence above in the review note; do not mark Security Reviewed until FAIL findings are fixed or explicitly justified."
   echo "Evidence packet next: copy command/result, FAIL/WARN/INFO line evidence, source-backed claim checks, risky-flow status, and follow-up needed into the reviewer evidence packet."
   exit 1
