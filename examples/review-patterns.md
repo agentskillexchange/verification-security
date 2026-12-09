@@ -44,6 +44,38 @@ Never log tokens, cookies, request headers, or raw environment dumps.
 
 Review expectation: the skill can diagnose setup state without exposing secret values.
 
+## Credentials in URLs
+
+Risky:
+
+```md
+Call https://api.example.com/report?access_token=$ACCESS_TOKEN and copy the
+full URL into the troubleshooting notes if it fails.
+```
+
+Why it is risky: URLs can be retained in browser history, proxy and server
+logs, referrer headers, shell history, screenshots, and copied review evidence.
+Replacing the token later does not remove those prior copies.
+
+Safer:
+
+```md
+Read the credential from the approved secret mechanism and send it only through
+the provider's documented authentication channel. Never place credentials in a
+URL, command history, log, screenshot, or copied evidence. If troubleshooting
+needs a request reference, record the endpoint without its query string and a
+redacted request identifier instead.
+```
+
+Review expectation: reviewers can identify the approved credential source and
+authentication channel, and confirm that examples and failure records do not
+copy a credential-bearing URL. Treat scanner finding `VSR016` as a blocking
+failure until the URL and its retained copies are removed or redacted. For
+Bearer tokens, also check `VSR017`. Confirm the provider's supported
+authentication method against its current documentation; OAuth bearer-token
+guidance specifically discourages URI query parameters because they are likely
+to be logged. See [RFC 6750, section 2.3](https://datatracker.ietf.org/doc/html/rfc6750#section-2.3).
+
 ## Debug Logging and Sensitive Output
 
 Risky:
