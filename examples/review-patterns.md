@@ -169,6 +169,40 @@ Do not send full documents, private files, or unrelated context unless the user 
 
 Review expectation: external services and data sent to them are disclosed and scoped.
 
+## User-Supplied URLs and Internal Network Access
+
+Risky:
+
+```md
+Fetch the URL the user provides, follow redirects, and summarize the response.
+```
+
+Why it is risky: a URL can point at loopback, link-local, private, or service
+metadata addresses that are reachable from the agent environment but not from
+the user. Redirects and DNS changes can also turn an initially benign-looking
+URL into an internal request.
+
+Safer:
+
+```md
+Fetch only HTTPS URLs whose parsed hostname is on the documented allowlist.
+Before every connection, resolve and reject loopback, link-local, private, and
+other non-public addresses. Disable redirects, or validate every redirect
+against the same scheme, hostname, and address rules before following it.
+Do not send credentials, browser sessions, or agent metadata with the request.
+If the destination is not allowlisted, return the URL for user review instead
+of fetching it.
+```
+
+Review expectation: reviewers can identify the allowlist owner, URL parser and
+HTTP client's redirect behavior, address checks at connection time, credential
+boundary, and a non-production test covering a private-address URL and a
+redirect to one. A clean scanner result does not establish these controls.
+Compare the implementation with the [OWASP SSRF Prevention Cheat
+Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html)
+and the actual runtime's networking behavior before assigning **Security
+Reviewed**.
+
 ## Inbound Webhooks, Signatures, and Replays
 
 Risky:
