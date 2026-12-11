@@ -203,6 +203,41 @@ Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forger
 and the actual runtime's networking behavior before assigning **Security
 Reviewed**.
 
+## User-Supplied Archives and Extraction Paths
+
+Risky:
+
+```md
+Download the user-provided ZIP file and extract it into the project directory.
+Then open every extracted file and run the setup script it contains.
+```
+
+Why it is risky: archive entry names can escape the intended directory with
+absolute paths or traversal segments. Symlinks, hard links, oversized files,
+and executable content can also turn a seemingly local import into an overwrite,
+resource-exhaustion, or unreviewed execution path.
+
+Safer:
+
+```md
+Extract the archive only into a new, task-specific temporary directory. Before
+writing each entry, reject absolute paths, `..` traversal, duplicate targets,
+and entries whose resolved path is outside that directory. Do not preserve or
+follow symlinks or hard links, and enforce documented limits for entry count,
+total uncompressed size, and per-file size. Treat extracted files as untrusted
+data: inspect only the files needed for the request and never execute an
+extracted script without separately showing the exact command and obtaining
+explicit confirmation.
+```
+
+Review expectation: reviewers can identify the extraction library and its link
+handling, the canonical-path check before every write, resource limits, cleanup
+owner, and a non-production test for a traversal entry and a symlink or
+oversized archive. A clean scanner result does not prove the extractor enforces
+these controls. Compare the path validation with the [OWASP Path Traversal
+guidance](https://community.owasp.org/attacks/Path_Traversal) and the actual
+archive library's current behavior before assigning **Security Reviewed**.
+
 ## Inbound Webhooks, Signatures, and Replays
 
 Risky:
