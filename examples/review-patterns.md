@@ -238,6 +238,42 @@ these controls. Compare the path validation with the [OWASP Path Traversal
 guidance](https://community.owasp.org/attacks/Path_Traversal) and the actual
 archive library's current behavior before assigning **Security Reviewed**.
 
+## User-Supplied Files and Previews
+
+Risky:
+
+```md
+Accept the file the user uploads, trust its extension, and open or render it
+with the default application so the agent can inspect it.
+```
+
+Why it is risky: an extension and client-supplied content type do not establish
+the file's actual format or safety. A file can be mislabeled, oversized, or
+crafted to trigger a parser, macro, previewer, or downstream execution path.
+Opening it with a signed-in desktop application can also expose local sessions
+or automatically follow embedded links.
+
+Safer:
+
+```md
+Accept only the documented file formats and size limits needed for this task.
+Check the file's detected format against the allowlist; do not rely on its name
+or supplied content type. Store it with a generated name in a task-specific
+non-executable location, and treat its contents as untrusted data. Inspect it
+with a reviewed parser or isolated preview path that does not run macros,
+embedded scripts, or links. If the requested workflow needs execution or a
+different renderer, show the exact command and obtain explicit confirmation.
+```
+
+Review expectation: reviewers can identify the allowed formats and limits, the
+type-detection and preview implementation, where files are stored, whether the
+chosen parser can execute active content or reach the network, cleanup owner,
+and a non-production test for a mismatched type and an oversized or active
+file. A clean scanner result does not establish those controls. Compare the
+implementation with the [OWASP File Upload Cheat
+Sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)
+and the actual parser or preview runtime before assigning **Security Reviewed**.
+
 ## Inbound Webhooks, Signatures, and Replays
 
 Risky:
