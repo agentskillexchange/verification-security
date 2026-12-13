@@ -377,6 +377,45 @@ and current provider documentation: the BCP requires public-client refresh
 tokens to be sender-constrained or rotated. A clean scanner result cannot prove
 token storage, rotation, or revocation behavior is safe.
 
+## Workspace and Account Authorization
+
+Risky:
+
+```md
+Use the workspace ID in the request to load its files and run the requested
+action. The signed-in user already has access to the application.
+```
+
+Why it is risky: a workspace, tenant, project, or account identifier from a
+request does not prove that the signed-in principal may read or act on that
+resource. Reusing an application session or checking access only when a page
+is opened can let one user cross a workspace boundary through a direct API,
+background job, saved link, or tool call.
+
+Safer:
+
+```md
+For every read or action, resolve the target workspace and resource from the
+request, then verify that the authenticated principal has the required
+operation on that exact resource in the current workspace. Deny by default;
+do not infer authorization from a UI route, a client-supplied workspace ID, or
+an earlier successful check. Carry the verified workspace and principal into
+background jobs and tool calls rather than accepting a replacement identifier.
+Return a bounded authorization error without disclosing whether another
+workspace's resource exists. Record the policy owner and a non-production test
+where a user from workspace A attempts the same read and write in workspace B.
+```
+
+Review expectation: reviewers can identify the authenticated principal, the
+resource-to-workspace mapping, the policy decision point for each operation,
+and how asynchronous helpers preserve that context. They should reproduce a
+cross-workspace read and write denial in a non-production environment, plus a
+permitted same-workspace path. A clean scanner result cannot prove object- or
+tenant-level authorization. Compare the implementation with the [OWASP
+Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html),
+especially its deny-by-default and per-request authorization guidance, before
+assigning **Security Reviewed**.
+
 ## Reviewer Use
 
 When you see a risky pattern:
