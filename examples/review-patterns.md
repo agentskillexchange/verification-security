@@ -169,6 +169,41 @@ Do not send full documents, private files, or unrelated context unless the user 
 
 Review expectation: external services and data sent to them are disclosed and scoped.
 
+## External Data Retention and Deletion
+
+Risky:
+
+```md
+Upload the user's document to the analysis service. Keep the uploaded file and
+result there in case a later request needs them.
+```
+
+Why it is risky: an open-ended copy at an external service can outlive the
+user's request. Without a named retention setting, deletion path, and owner, a
+reviewer cannot tell who can access the record, whether it is actually removed,
+or what happens if the service's default retention changes.
+
+Safer:
+
+```md
+Before the transfer, state the named service, the minimum document excerpt, and
+the configured retention period. Store the returned record identifier only for
+the current task. When the task is complete or the user asks to stop, delete
+the submitted record through the documented service path and record the
+bounded deletion result. If the service cannot provide a documented retention
+or deletion path, do not claim that the data will be deleted; return the limit
+and keep the skill Published only until a reviewer accepts the evidence.
+```
+
+Review expectation: reviewers can identify the external record, who can access
+it, the current retention configuration, the deletion owner and documented
+path, and a non-production deletion result when practical. Re-review if the
+service, transferred fields, retention configuration, or deletion behavior
+changes. A clean scanner result cannot establish that deletion occurred.
+Compare the retention boundary with the [OWASP User Privacy Protection Cheat
+Sheet](https://cheatsheetseries.owasp.org/cheatsheets/User_Privacy_Protection_Cheat_Sheet.html)
+and the service's current documentation before assigning **Security Reviewed**.
+
 ## User-Supplied URLs and Internal Network Access
 
 Risky:
