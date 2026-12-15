@@ -204,6 +204,47 @@ Compare the retention boundary with the [OWASP User Privacy Protection Cheat
 Sheet](https://cheatsheetseries.owasp.org/cheatsheets/User_Privacy_Protection_Cheat_Sheet.html)
 and the service's current documentation before assigning **Security Reviewed**.
 
+## Consent Withdrawal During an External Transfer
+
+Risky:
+
+```md
+If the user changes their mind while the document is being sent to the
+analysis service, finish the upload so the request does not fail. Delete the
+result later if they still object.
+```
+
+Why it is risky: the transfer can complete after the user has withdrawn the
+request. A queued retry, polling job, or provider-side record can also keep
+moving or exposing data after the local conversation has stopped.
+
+Safer:
+
+```md
+Before an external transfer, state how the user can stop it. If they withdraw
+before the provider accepts the request, stop local preparation and do not
+send the data. If the provider has already accepted it, use its documented
+cancel or deletion path when available; otherwise say that the transfer may
+already be complete. Disable queued retries, polling, and follow-up actions.
+Require fresh explicit confirmation before any later retry, naming the
+remaining data and destination. Keep only the task reference needed to report
+the bounded outcome.
+```
+
+Review expectation: reviewers can identify the point at which the provider
+accepts a request, the cancellation or deletion owner and documented path, and
+how queued work is prevented from retrying. Require a non-production test for
+withdrawal before submission, after provider acceptance, and while a retry is
+queued; record the resulting provider and local status without copying the
+data. If those boundaries or evidence are unavailable, retain **Published
+only** until they are resolved. Re-review if the service, transfer mechanism,
+retry behavior, or cancellation/deletion behavior changes. A clean scanner
+result cannot establish that withdrawal stopped the external transfer. Compare
+the implementation with the [OWASP User Privacy Protection Cheat
+Sheet](https://cheatsheetseries.owasp.org/cheatsheets/User_Privacy_Protection_Cheat_Sheet.html)
+and, where consent is the applicable legal basis, the relevant obligations for
+withdrawal before assigning **Security Reviewed**.
+
 ## User-Supplied URLs and Internal Network Access
 
 Risky:
