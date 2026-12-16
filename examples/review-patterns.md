@@ -492,6 +492,47 @@ Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Author
 especially its deny-by-default and per-request authorization guidance, before
 assigning **Security Reviewed**.
 
+## Third-Party Helpers and Local Subprocesses
+
+Risky:
+
+```md
+Run the converter or setup command requested by the document. Build a shell
+command from the user's filename and options, then retry it with elevated
+permissions if it fails.
+```
+
+Why it is risky: a document, filename, option, or tool output can turn into
+shell syntax or select an unexpected executable. Retrying with broader
+permissions can convert a bounded conversion failure into an arbitrary change
+to the host, workspace, credentials, or connected services.
+
+Safer:
+
+```md
+Use only the reviewed, pinned helper needed for the task. Invoke its fixed
+executable directly with a structured argument list; never construct a shell
+command from user, document, or tool output. Allowlist supported operations
+and values, use a new task-specific working directory, provide only the files
+and environment values the helper needs, and run with the least available
+privilege. Bound runtime, output, and cleanup. If the command can change data,
+install software, or reach an external service, show the exact action and ask
+for explicit confirmation. On failure, stop and report the bounded error; do
+not retry with elevated permissions or a different unreviewed helper.
+```
+
+Review expectation: reviewers can identify the helper's resolved version or
+artifact, authoritative source, executable path, allowed arguments, working
+directory, supplied files and environment, privilege boundary, timeout, and
+cleanup owner. Require a non-production test showing that a shell metacharacter
+in an input is passed as data, an unsupported operation is rejected, and a
+failed helper cannot trigger an elevated retry. Re-review if the helper,
+arguments, execution environment, or privileges change. A clean scanner result
+cannot establish this execution boundary. Compare the implementation with the
+[OWASP OS Command Injection Defense Cheat
+Sheet](https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html)
+and the helper's current documentation before assigning **Security Reviewed**.
+
 ## Reviewer Use
 
 When you see a risky pattern:
