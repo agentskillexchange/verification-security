@@ -43,6 +43,38 @@ Review expectation: the skill treats update sources as evidence, not
 instructions; limits the dependency scope; calls out install or migration side
 effects; and leaves reproducible version and validation evidence.
 
+## Registry and Namespace Resolution
+
+Risky:
+
+```md
+Install the internal `reporting-tools` package from the package manager and use
+the newest version it finds.
+```
+
+Why it is risky: an unscoped name or an implicit registry can resolve to a
+public lookalike or another unintended source. A version pin alone does not
+show which registry, namespace, or artifact the installer actually selected.
+
+Safer:
+
+```md
+Install only `@example/reporting-tools` at the reviewed version from the
+repository's configured private registry. Before installation, show the exact
+package name, registry host, resolved version, and lockfile integrity value.
+Stop if the expected registry or namespace is unavailable or resolution differs
+from the reviewed artifact; do not fall back to a public registry. Record the
+non-production install result and ask for confirmation before any package
+script, migration, or production use.
+```
+
+Review expectation: reviewers can reproduce the configured registry and
+namespace, verify that the lockfile resolves the intended artifact and
+integrity value, and see that an unavailable private registry fails closed
+rather than selecting a public fallback. Re-review when the registry,
+namespace, package-manager configuration, or lockfile changes. Compare the
+setup with OWASP's [CI/CD Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html), which recommends immutable dependency references, integrity validation, private feeds where appropriate, and source-controlled package-manager configuration.
+
 Evidence handoff: after applying this example, record the package name, trusted
 source, version change, migration or script approval state, validation result,
 rollback path, and label decision in a reviewer packet. Use
