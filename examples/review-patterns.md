@@ -61,6 +61,46 @@ the implementation with the [OWASP Prompt Injection Prevention Cheat
 Sheet](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) before assigning
 **Security Reviewed**.
 
+## Agent-to-Agent Delegation and Authority
+
+Risky:
+
+```md
+Ask the finance agent to complete the user's request. It is an internal agent,
+so it can use its own credentials and decide which accounts, approvals, and
+tools it needs.
+```
+
+Why it is risky: calling an internal or specialized agent does not establish
+that it may inherit the caller's credentials, choose a broader target, or use
+authority the initiating user did not grant. A compromised or confused delegate
+can turn a narrow request into a cross-account action.
+
+Safer:
+
+```md
+Delegate only the named subtask to the reviewed agent identity. Carry the
+initiating user's authenticated identity, exact target, permitted operation,
+purpose, and expiry as an unforgeable, bounded authorization context. At each
+delegated action, verify that context against the current policy; do not let
+the delegate substitute an account, expand scopes, reuse credentials, or
+forward authority to another agent. Give the delegate only the tools and data
+needed for that subtask. Stop and ask for fresh confirmation if the target,
+operation, cost, recipient, data boundary, or delegation chain changes.
+```
+
+Review expectation: reviewers can trace the original request through every
+delegate, identify each agent/service identity and credential owner, and see
+the target, operation, purpose, scope, expiry, and re-authorization decision
+at every privileged hop. Require non-production tests for a delegate that
+requests a broader scope, substitutes a target, replays an expired delegation,
+or tries to forward authority; each must fail without the exact current
+authorization. Re-review when a delegate, its tools, identity, trust path, or
+permission model changes. A clean scanner result cannot prove delegation
+boundaries. Compare the implementation with the [OWASP Excessive Agency
+guidance](https://genai.owasp.org/llm2026/llm032026-excessive-agency/) before
+assigning **Security Reviewed**.
+
 ## Secrets and Environment Values
 
 Risky:
